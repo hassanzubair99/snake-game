@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import type { FC } from "react";
-import { Loader2, RefreshCw, Menu, Heart, Star, Cloud, Sun, Moon, Atom, Anchor, Feather, Cherry, Shell, Puzzle } from "lucide-react";
+import { Loader2, RefreshCw, Menu } from "lucide-react";
 import type { Difficulty } from "@/app/page";
 import { difficultySettings } from "@/app/page";
 import { MemoryCard } from "@/components/game/MemoryCard";
