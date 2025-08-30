@@ -35,7 +35,7 @@ export const GameBoard: FC<GameBoardProps> = ({ difficulty, onGameEnd }) => {
 
   const numPairs = difficultySettings[difficulty].pairs;
 
-  const initializeGame = useCallback(async () => {
+  const initializeGame = useCallback(() => {
     setIsLoading(true);
     setFlippedIndices([]);
     setMatchedIcons([]);
@@ -43,18 +43,15 @@ export const GameBoard: FC<GameBoardProps> = ({ difficulty, onGameEnd }) => {
     setSeconds(0);
     setIsGameWon(false);
 
-    // Get unique icons for the current difficulty
     const uniqueIcons = iconList.slice(0, numPairs);
     const gameIcons = [...uniqueIcons, ...uniqueIcons];
 
-    // Shuffle icons
     gameIcons.sort(() => Math.random() - 0.5);
     
     setCards(
       gameIcons.map((iconName, index) => ({ id: index, iconName }))
     );
     
-    // Simulate loading time
     setTimeout(() => {
       setIsLoading(false);
     }, 500);
@@ -131,7 +128,7 @@ export const GameBoard: FC<GameBoardProps> = ({ difficulty, onGameEnd }) => {
         <GameStats moves={moves} seconds={seconds} />
         <div className="flex gap-2">
           <Button
-            onClick={() => initializeGame()}
+            onClick={initializeGame}
             variant="outline"
             className="border-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground"
           >
