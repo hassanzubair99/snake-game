@@ -22,9 +22,25 @@ type CardState = {
 
 const iconList = ['Heart', 'Star', 'Cloud', 'Sun', 'Moon', 'Atom', 'Anchor', 'Feather', 'Cherry', 'Shell', 'Puzzle'];
 
+const createShuffledCards = (numPairs: number): CardState[] => {
+  const uniqueIcons = iconList.slice(0, numPairs);
+  const gameIcons = [...uniqueIcons, ...uniqueIcons];
+  
+  // Fisher-Yates shuffle algorithm
+  for (let i = gameIcons.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [gameIcons[i], gameIcons[j]] = [gameIcons[j], gameIcons[i]];
+  }
+  
+  return gameIcons.map((iconName, index) => ({ id: index, iconName }));
+};
+
+
 export const GameBoard: FC<GameBoardProps> = ({ difficulty, onGameEnd }) => {
-  const [cards, setCards] = useState<CardState[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const numPairs = difficultySettings[difficulty].pairs;
+
+  const [cards, setCards] = useState<CardState[]>(() => createShuffledCards(numPairs));
+  const [isLoading, setIsLoading] = useState(false);
 
   const [flippedIndices, setFlippedIndices] = useState<number[]>([]);
   const [matchedIcons, setMatchedIcons] = useState<string[]>([]);
@@ -33,8 +49,6 @@ export const GameBoard: FC<GameBoardProps> = ({ difficulty, onGameEnd }) => {
   const [isGameWon, setIsGameWon] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
 
-  const numPairs = difficultySettings[difficulty].pairs;
-
   const initializeGame = useCallback(() => {
     setIsLoading(true);
     setFlippedIndices([]);
@@ -42,15 +56,8 @@ export const GameBoard: FC<GameBoardProps> = ({ difficulty, onGameEnd }) => {
     setMoves(0);
     setSeconds(0);
     setIsGameWon(false);
-
-    const uniqueIcons = iconList.slice(0, numPairs);
-    const gameIcons = [...uniqueIcons, ...uniqueIcons];
-
-    gameIcons.sort(() => Math.random() - 0.5);
     
-    setCards(
-      gameIcons.map((iconName, index) => ({ id: index, iconName }))
-    );
+    setCards(createShuffledCards(numPairs));
     
     setTimeout(() => {
       setIsLoading(false);
@@ -58,9 +65,6 @@ export const GameBoard: FC<GameBoardProps> = ({ difficulty, onGameEnd }) => {
 
   }, [numPairs]);
 
-  useEffect(() => {
-    initializeGame();
-  }, [initializeGame]);
 
   useEffect(() => {
     if (isLoading || isGameWon) return;
