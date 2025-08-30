@@ -44,9 +44,7 @@ export const MemoryCard: FC<MemoryCardProps> = ({
               isMatched ? "ring-4 ring-accent shadow-lg shadow-accent/50" : "ring-0"
             )}
           >
-            <CardContent className="w-full h-full flex items-center justify-center">
-                <LucideIcon className="w-3/4 h-3/4 text-primary" />
-            </CardContent>
+             <LucideIcon className="w-3/4 h-3/4 text-primary" />
           </Card>
         </div>
       </div>
