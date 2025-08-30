@@ -1,24 +1,25 @@
 "use client";
 
 import type { FC } from "react";
-import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
-import { BrainCircuit } from "lucide-react";
+import * as Icons from "lucide-react";
 
 interface MemoryCardProps {
-  imageUrl: string;
+  iconName: string;
   isFlipped: boolean;
   isMatched: boolean;
   onClick: () => void;
 }
 
 export const MemoryCard: FC<MemoryCardProps> = ({
-  imageUrl,
+  iconName,
   isFlipped,
   isMatched,
   onClick,
 }) => {
+  const LucideIcon = (Icons as any)[iconName] || Icons.BrainCircuit;
+
   return (
     <div className="aspect-square [perspective:1000px] group" onClick={onClick}>
       <div
@@ -31,7 +32,7 @@ export const MemoryCard: FC<MemoryCardProps> = ({
         <div className="absolute w-full h-full [backface-visibility:hidden]">
           <Card className="w-full h-full flex items-center justify-center bg-primary cursor-pointer transition-colors duration-300 group-hover:bg-primary/90">
             <CardContent className="p-0">
-              <BrainCircuit className="w-1/2 h-1/2 text-primary-foreground/30" />
+              <Icons.BrainCircuit className="w-1/2 h-1/2 text-primary-foreground/30" />
             </CardContent>
           </Card>
         </div>
@@ -39,21 +40,12 @@ export const MemoryCard: FC<MemoryCardProps> = ({
         <div className="absolute w-full h-full [backface-visibility:hidden] [transform:rotateY(180deg)]">
           <Card
             className={cn(
-              "w-full h-full overflow-hidden transition-all duration-300 ring-inset",
+              "w-full h-full flex items-center justify-center transition-all duration-300 ring-inset",
               isMatched ? "ring-4 ring-accent shadow-lg shadow-accent/50" : "ring-0"
             )}
           >
-            <CardContent className="p-1 sm:p-2 w-full h-full">
-              <div className="relative w-full h-full">
-                <Image
-                  src={imageUrl}
-                  alt="Memory card icon"
-                  fill
-                  className="object-cover rounded-md"
-                  sizes="(max-width: 640px) 20vw, (max-width: 1024px) 15vw, 10vw"
-                  data-ai-hint="elegant icon"
-                />
-              </div>
+            <CardContent className="p-1 sm:p-2 w-full h-full flex items-center justify-center">
+                <LucideIcon className="w-3/4 h-3/4 text-primary" />
             </CardContent>
           </Card>
         </div>

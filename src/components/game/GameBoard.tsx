@@ -2,16 +2,13 @@
 
 import { useState, useEffect, useCallback } from "react";
 import type { FC } from "react";
-import { Loader2, RefreshCw, Menu } from "lucide-react";
-import { generateCardsWithInstructions } from "@/ai/flows/generate-cards-with-instructions";
+import { Loader2, RefreshCw, Menu, Heart, Star, Cloud, Sun, Moon, Atom, Anchor, Feather, Cherry, Shell, Puzzle } from "lucide-react";
 import type { Difficulty } from "@/app/page";
 import { difficultySettings } from "@/app/page";
 import { MemoryCard } from "@/components/game/MemoryCard";
 import { GameStats } from "@/components/game/GameStats";
 import { Button } from "@/components/ui/button";
-import { useToast } from "@/hooks/use-toast";
 import { GameCompleteDialog } from "@/components/game/GameCompleteDialog";
-import { InstructionsDialog } from "@/components/game/InstructionsDialog";
 
 interface GameBoardProps {
   difficulty: Difficulty;
@@ -20,19 +17,17 @@ interface GameBoardProps {
 
 type CardState = {
   id: number;
-  imageUrl: string;
+  iconName: string;
 };
 
+const iconList = ['Heart', 'Star', 'Cloud', 'Sun', 'Moon', 'Atom', 'Anchor', 'Feather', 'Cherry', 'Shell', 'Puzzle'];
+
 export const GameBoard: FC<GameBoardProps> = ({ difficulty, onGameEnd }) => {
-  const { toast } = useToast();
   const [cards, setCards] = useState<CardState[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [instructionCardUrl, setInstructionCardUrl] = useState<string | null>(
-    null
-  );
 
   const [flippedIndices, setFlippedIndices] = useState<number[]>([]);
-  const [matchedImageUrls, setMatchedImageUrls] = useState<string[]>([]);
+  const [matchedIcons, setMatchedIcons] = useState<string[]>([]);
   const [moves, setMoves] = useState(0);
   const [seconds, setSeconds] = useState(0);
   const [isGameWon, setIsGameWon] = useState(false);
@@ -43,52 +38,28 @@ export const GameBoard: FC<GameBoardProps> = ({ difficulty, onGameEnd }) => {
   const initializeGame = useCallback(async () => {
     setIsLoading(true);
     setFlippedIndices([]);
-    setMatchedImageUrls([]);
+    setMatchedIcons([]);
     setMoves(0);
     setSeconds(0);
     setIsGameWon(false);
-    setInstructionCardUrl(null);
 
-    try {
-      const { cards: returnedUrls, hasInstructions } =
-        await generateCardsWithInstructions({ numPairs });
-      let gameImageUrls = [...returnedUrls];
+    // Get unique icons for the current difficulty
+    const uniqueIcons = iconList.slice(0, numPairs);
+    const gameIcons = [...uniqueIcons, ...uniqueIcons];
 
-      if (hasInstructions) {
-        const urlCounts = returnedUrls.reduce<Record<string, number>>(
-          (acc, url) => {
-            acc[url] = (acc[url] || 0) + 1;
-            return acc;
-          },
-          {}
-        );
-
-        const instructionUrl = Object.keys(urlCounts).find(
-          (url) => urlCounts[url] === 1
-        );
-
-        if (instructionUrl) {
-          setInstructionCardUrl(instructionUrl);
-          gameImageUrls = returnedUrls.filter((url) => url !== instructionUrl);
-        }
-      }
-
-      gameImageUrls.sort(() => Math.random() - 0.5);
-      setCards(
-        gameImageUrls.map((imageUrl, index) => ({ id: index, imageUrl }))
-      );
-    } catch (error) {
-      console.error("Failed to generate cards:", error);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Could not generate game cards. Please try again.",
-      });
-      onGameEnd();
-    } finally {
+    // Shuffle icons
+    gameIcons.sort(() => Math.random() - 0.5);
+    
+    setCards(
+      gameIcons.map((iconName, index) => ({ id: index, iconName }))
+    );
+    
+    // Simulate loading time
+    setTimeout(() => {
       setIsLoading(false);
-    }
-  }, [numPairs, onGameEnd, toast]);
+    }, 500);
+
+  }, [numPairs]);
 
   useEffect(() => {
     initializeGame();
@@ -110,8 +81,8 @@ export const GameBoard: FC<GameBoardProps> = ({ difficulty, onGameEnd }) => {
       const firstCard = cards[firstIndex];
       const secondCard = cards[secondIndex];
 
-      if (firstCard.imageUrl === secondCard.imageUrl) {
-        setMatchedImageUrls((prev) => [...prev, firstCard.imageUrl]);
+      if (firstCard.iconName === secondCard.iconName) {
+        setMatchedIcons((prev) => [...prev, firstCard.iconName]);
         setFlippedIndices([]);
         setIsChecking(false);
       } else {
@@ -124,17 +95,17 @@ export const GameBoard: FC<GameBoardProps> = ({ difficulty, onGameEnd }) => {
   }, [flippedIndices, cards]);
 
   useEffect(() => {
-    if (cards.length > 0 && matchedImageUrls.length === numPairs) {
+    if (cards.length > 0 && matchedIcons.length === numPairs) {
       setIsGameWon(true);
     }
-  }, [matchedImageUrls, numPairs, cards.length]);
+  }, [matchedIcons, numPairs, cards.length]);
 
   const handleCardClick = (index: number) => {
     if (
       isChecking ||
       flippedIndices.length >= 2 ||
       flippedIndices.includes(index) ||
-      isCardMatched(cards[index].imageUrl)
+      isCardMatched(cards[index].iconName)
     ) {
       return;
     }
@@ -142,14 +113,14 @@ export const GameBoard: FC<GameBoardProps> = ({ difficulty, onGameEnd }) => {
   };
 
   const isCardFlipped = (index: number) => flippedIndices.includes(index);
-  const isCardMatched = (imageUrl: string) =>
-    matchedImageUrls.includes(imageUrl);
+  const isCardMatched = (iconName: string) =>
+    matchedIcons.includes(iconName);
 
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center text-center h-96">
         <Loader2 className="h-16 w-16 animate-spin text-primary mb-4" />
-        <p className="text-xl">Generating your unique game...</p>
+        <p className="text-xl">Setting up your game...</p>
       </div>
     );
   }
@@ -179,14 +150,13 @@ export const GameBoard: FC<GameBoardProps> = ({ difficulty, onGameEnd }) => {
         {cards.map((card, index) => (
           <MemoryCard
             key={card.id}
-            imageUrl={card.imageUrl}
-            isFlipped={isCardFlipped(index) || isCardMatched(card.imageUrl)}
-            isMatched={isCardMatched(card.imageUrl)}
+            iconName={card.iconName}
+            isFlipped={isCardFlipped(index) || isCardMatched(card.iconName)}
+            isMatched={isCardMatched(card.iconName)}
             onClick={() => handleCardClick(index)}
           />
         ))}
       </div>
-      {instructionCardUrl && <InstructionsDialog imageUrl={instructionCardUrl} />}
       <GameCompleteDialog
         open={isGameWon}
         moves={moves}
