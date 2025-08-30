@@ -1,8 +1,8 @@
+
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 const GRID_SIZE = 20;
 const TILE_SIZE = 20; // in pixels
@@ -22,11 +22,15 @@ const getRandomPosition = (): Position => ({
 
 export default function SnakeGame() {
   const [snake, setSnake] = useState<Position[]>([{ x: 10, y: 10 }]);
-  const [food, setFood] = useState<Position>(getRandomPosition());
+  const [food, setFood] = useState<Position>({ x: -1, y: -1 });
   const [direction, setDirection] = useState<Direction>('RIGHT');
   const [speed, setSpeed] = useState<number | null>(null);
   const [isGameOver, setIsGameOver] = useState(false);
   const [score, setScore] = useState(0);
+
+  useEffect(() => {
+    setFood(getRandomPosition());
+  }, []);
 
   const startGame = useCallback(() => {
     setSnake([{ x: 10, y: 10 }]);
@@ -147,16 +151,18 @@ export default function SnakeGame() {
             }}
           />
         ))}
-        <div
-          className="absolute bg-accent rounded-full"
-          style={{
-            width: TILE_SIZE,
-            height: TILE_SIZE,
-            left: food.x * TILE_SIZE,
-            top: food.y * TILE_SIZE,
-            boxShadow: '0 0 10px hsl(var(--accent))'
-          }}
-        />
+        {food.x !== -1 && (
+            <div
+            className="absolute bg-accent rounded-full"
+            style={{
+                width: TILE_SIZE,
+                height: TILE_SIZE,
+                left: food.x * TILE_SIZE,
+                top: food.y * TILE_SIZE,
+                boxShadow: '0 0 10px hsl(var(--accent))'
+            }}
+            />
+        )}
         {isGameOver && (
           <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center z-20">
             <h2 className="text-4xl text-destructive-foreground font-bold">GAME OVER</h2>
