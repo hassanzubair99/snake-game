@@ -44,10 +44,11 @@ export async function generateCardsWithInstructions(
 
 const generateCardImages = async (count: number): Promise<string[]> => {
   const imageGenerationPromises = Array.from({length: count}, async (_, i) => {
-    const {media} = await ai.generate({
+    const response = await ai.generate({
       model: 'googleai/imagen-4.0-fast-generate-001',
       prompt: `Generate a unique, simple, elegant icon for a memory game card, ${i}`,
     });
+    const {media} = response;
     return media.url;
   });
 
@@ -55,10 +56,11 @@ const generateCardImages = async (count: number): Promise<string[]> => {
 };
 
 const generateInstructionsCard = async (): Promise<string> => {
-  const {media} = await ai.generate({
+  const response = await ai.generate({
     model: 'googleai/imagen-4.0-fast-generate-001',
     prompt: `Generate an instruction card for a memory game.  The card should have the title 'How to Play' and the following text: Flip over any two cards. If the images match, keep the cards flipped over. Otherwise, flip the cards back over. The goal is to match all cards in pairs.  Good luck!`,
   });
+  const {media} = response;
   return media.url;
 };
 
