@@ -30,7 +30,7 @@ export const GameSetup: FC<GameSetupProps> = ({ onStartGame }) => {
             Choose Your Challenge
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-6">
           <RadioGroup
             defaultValue="medium"
             onValueChange={(value: string) =>
